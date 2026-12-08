@@ -120,3 +120,42 @@ def test_tenants_settlements_creation():
     tenants_settlements = manager.create_tenants_settlements(apartment_settlement)
     assert isinstance(tenants_settlements, list)
     assert len(tenants_settlements) == 0
+
+
+def test_settlement_creation_edge_cases():
+    manager = Manager(Parameters())
+
+    # invalid month -> ValueError (each call needs its own pytest.raises block)
+    with pytest.raises(ValueError):
+        manager.get_settlement('apart-polanka', 2025, 0)
+    with pytest.raises(ValueError):
+        manager.get_settlement('apart-polanka', 2025, 13)
+
+    # unknown apartment -> None
+    assert manager.get_settlement('apartment-1', 2025, 1) is None
+
+
+def test_tenants_settlements_creation_edge_cases():
+    manager = Manager(Parameters())
+
+    # invalid month -> ValueError
+    # model_construct skips pydantic validation, so we can build a "broken" settlement
+    bad_month_settlement = ApartmentSettlement.model_construct(
+        key='apart-polanka-2025-13',
+        apartment='apart-polanka',
+        year=2025,
+        month=13,
+        total_due_pln=100.0
+    )
+    with pytest.raises(ValueError):
+        manager.create_tenants_settlements(bad_month_settlement)
+
+    # unknown apartment -> None
+    unknown_apartment_settlement = ApartmentSettlement(
+        key='apartment-1-2025-1',
+        apartment='apartment-1',
+        year=2025,
+        month=1,
+        total_due_pln=100.0
+    )
+    assert manager.create_tenants_settlements(unknown_apartment_settlement) is None

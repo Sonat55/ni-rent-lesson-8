@@ -1,6 +1,7 @@
 from src.models import Apartment
 from src.manager import Manager
 from src.models import Parameters
+from src.models import ApartmentEvent
 
 
 def test_load_data():
@@ -30,3 +31,8 @@ def test_if_tenants_have_valid_apartment_keys():
 
     manager.tenants['tenant-1'].apartment = 'invalid-key'
     assert manager.check_tenants_apartment_keys() == False
+
+def test_apartment_events_from_json():
+    events = ApartmentEvent.from_json_file('data/apartment_events.json')
+    assert isinstance(events, list)
+    assert all(isinstance(e, ApartmentEvent) for e in events)
